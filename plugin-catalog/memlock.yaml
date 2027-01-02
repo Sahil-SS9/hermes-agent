@@ -1,19 +1,36 @@
 name: memlock
 repo: https://github.com/Sahil-SS9/hermes-memlock
-sha: 123b9fd252d6fc2c9c7c4f254164915874aa54d5
-description: Reasserts pinned standing instructions after context compaction. Disclosure — scope=global pins apply to every session sharing the same HERMES_HOME; memlock_setup.py edits config.yaml and .claude/settings.json (with backups) only when you run it.
+sha: 297d9000892101ef7b4145216c93c70464b816d8
+version: "0.6.1"
+description: >-
+  Keeps your standing instructions in front of the model. Pins are one list in the system prompt; every outgoing
+  request is checked against it, and a list that a compaction dropped is repaired once. /guard shows when the model
+  last saw each rule. Disclosure: adds the pin list to the system prompt and, for a repair, to one tool result or
+  turn; project and global pins apply to every chat of that project or Hermes home and need a person's approval;
+  stores pins, chat state and receipts in HERMES_HOME/memlock; runs a command of yours only if you set alert_script;
+  no network, no telemetry, no self-update. memlock_setup.py edits config.yaml or .claude/settings.json (with
+  backups) only when you run it.
 maintainer: Sahil-SS9
 tier: community
 category: tools
-requires_hermes: ">=0.21"
+requires_hermes: ">=1.1.0"
 docs_url: https://github.com/Sahil-SS9/hermes-memlock
 platforms: []
 capabilities:
   provides_tools:
     - guard_pin
   provides_hooks:
-    - pre_llm_call
-    - on_session_start
     - on_session_end
+    - on_session_open
+    - on_session_start
+    - post_approval_response
+    - post_compaction
+    - post_llm_call
+    - post_tool_call
+    - pre_api_request
+    - pre_llm_call
+    - pre_tool_call
+    - subagent_start
+    - transform_tool_result
   provides_middleware: []
   requires_env: []
